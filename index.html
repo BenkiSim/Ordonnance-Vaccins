@@ -85,17 +85,14 @@ ul.lines li:first-child{border-top:none}
         <div><button class="copy" id="copy">Copier l'ordonnance</button><span class="ok" id="ok"></span></div>
       </div>
       <ul class="lines" id="lines"></ul>
-      <div class="foot">
-        <p>Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.</p>
-        <p>Merci d'apporter le carnet de santé le jour de l'injection des vaccins.</p>
-      </div>
+      <div class="foot" id="foot"></div>
     </section>
     <section class="extra" id="extraBox">
       <h2>À ajouter si besoin</h2>
       <ul class="lines" id="extra"></ul>
     </section>
     <p class="legend">Pastilles affichées à l'écran uniquement (absentes du texte copié) : <span class="pill p65">65 %</span> remboursé à 65 %, <span class="pill p100">100 %</span> pris en charge à 100 %, <span class="pill pNR">NR</span> non remboursé.<br>
-    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 22/11/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
+    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 10/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
   </main>
 </div>
 
@@ -104,11 +101,14 @@ ul.lines li:first-child{border-top:none}
   Données : n = vaccin, s = schéma (texte de l'ordonnance), r = remboursement ("65", "100", "NR"),
   opt = proposé seulement dans « À ajouter si besoin », note = remarque affichée à l'écran (jamais copiée).
 */
+const PNEUMO_NOTE = "Schéma remboursé du calendrier en vigueur. La HAS (juillet 2026) recommande Prevenar 20® à 2, 4, 6 et 11 mois, non remboursé chez l'enfant au 10/12/2026 (arrêté attendu). Un schéma débuté avec Vaxneuvance® peut être poursuivi avec Prevenar 20®.";
+const PNEUMO_ADULTE = "HAS juillet 2026 : Capvaxive® à privilégier, Prevenar 20® reste possible. Déjà vacciné par Prevenar 13® ou Pneumovax® : 1 dose au moins 1 an après une dose isolée, au moins 5 ans après le schéma complet. Pas de nouvelle dose si déjà vacciné par Prevenar 20®.";
 const DATA = [
 {grp:"Nourrisson", label:"2 mois", title:"Vaccinations de l'âge de 2 mois", items:[
   {n:"Infanrix Hexa® ou Hexyon® ou Vaxelis®", s:"1re dose (schéma 2, 4 et 11 mois)", r:"65"},
-  {n:"Vaxneuvance®", s:"1re dose (schéma 2, 4 et 11 mois)", r:"65"},
-  {n:"Rotarix® ou RotaTeq®", s:"1re dose par voie orale (Rotarix® : 2 doses à 2 et 3 mois ; RotaTeq® : 3 doses à 2, 3 et 4 mois)", r:"65"}
+  {n:"Vaxneuvance® ou Prevenar 13®", s:"1re dose (schéma 2, 4 et 11 mois)", r:"65", note:PNEUMO_NOTE},
+  {n:"Rotarix® ou RotaTeq®", s:"1re dose par voie orale (Rotarix® : 2 doses à 2 et 3 mois ; RotaTeq® : 3 doses à 2, 3 et 4 mois)", r:"65"},
+  {n:"Prevenar 20®", s:"1re dose (schéma 2, 4, 6 et 11 mois)", r:"NR", opt:true, note:"Schéma recommandé par la HAS (juillet 2026), à la place de Vaxneuvance®. Non remboursé chez l'enfant à ce jour."}
 ]},
 {grp:"Nourrisson", label:"3 mois", title:"Vaccinations de l'âge de 3 mois", items:[
   {n:"Bexsero®", s:"1re dose (schéma 3, 5 et 12 mois)", r:"65"},
@@ -116,18 +116,21 @@ const DATA = [
 ]},
 {grp:"Nourrisson", label:"4 mois", title:"Vaccinations de l'âge de 4 mois", items:[
   {n:"Infanrix Hexa® ou Hexyon® ou Vaxelis®", s:"2e dose", r:"65"},
-  {n:"Vaxneuvance®", s:"2e dose", r:"65"},
+  {n:"Vaxneuvance® ou Prevenar 13®", s:"2e dose", r:"65", note:PNEUMO_NOTE},
+  {n:"Prevenar 20®", s:"2e dose (schéma 2, 4, 6 et 11 mois)", r:"NR", opt:true, note:"Si le schéma Prevenar 20® a été choisi. Non remboursé chez l'enfant à ce jour."},
   {n:"RotaTeq®", s:"3e dose par voie orale", r:"65", opt:true, note:"Uniquement si le schéma a été débuté avec RotaTeq®."}
 ]},
 {grp:"Nourrisson", label:"5 mois", title:"Vaccinations de l'âge de 5 mois", items:[
   {n:"Bexsero®", s:"2e dose", r:"65"}
 ]},
 {grp:"Nourrisson", label:"6 mois", title:"Vaccinations de l'âge de 6 mois", items:[
-  {n:"Nimenrix®", s:"1re dose (rappel à 12 mois)", r:"65"}
+  {n:"Nimenrix®", s:"1re dose (rappel à 12 mois)", r:"65"},
+  {n:"Prevenar 20®", s:"3e dose (schéma 2, 4, 6 et 11 mois)", r:"NR", opt:true, note:"Uniquement si le schéma Prevenar 20® a été choisi (pas de dose à 6 mois avec Vaxneuvance®). Non remboursé chez l'enfant à ce jour."}
 ]},
 {grp:"Nourrisson", label:"11 mois", title:"Vaccinations de l'âge de 11 mois", items:[
   {n:"Infanrix Hexa® ou Hexyon® ou Vaxelis®", s:"rappel", r:"65"},
-  {n:"Vaxneuvance®", s:"rappel", r:"65"}
+  {n:"Vaxneuvance® ou Prevenar 13®", s:"rappel", r:"65", note:PNEUMO_NOTE},
+  {n:"Prevenar 20®", s:"rappel (4e dose)", r:"NR", opt:true, note:"Si le schéma Prevenar 20® a été choisi. Non remboursé chez l'enfant à ce jour."}
 ]},
 {grp:"Nourrisson", label:"12 mois", title:"Vaccinations de l'âge de 12 mois", items:[
   {n:"Bexsero®", s:"rappel", r:"65"},
@@ -136,6 +139,15 @@ const DATA = [
 ]},
 {grp:"Nourrisson", label:"16-18 mois", title:"Vaccination de l'âge de 16-18 mois", items:[
   {n:"Priorix® ou M-M-RVaxPro®", s:"2e dose", r:"100", note:"Gratuit jusqu'à 17 ans : ordonnance isolée avec la mention « vaccin ROR gratuit »."}
+]},
+{grp:"Nourrisson", label:"Bronchiolite (VRS)", title:"Prévention des infections à VRS (bronchiolite) du nourrisson", foot:["Administration possible par un médecin, une sage-femme ou un infirmier.", "Merci d'apporter le carnet de santé le jour de l'injection."], items:[
+  {n:"Beyfortus® (nirsévimab) 50 mg", s:"1 injection IM unique (poids < 5 kg), au cours de la 1re saison de circulation du VRS", r:"65",
+   note:"Si la mère n'a pas reçu Abrysvo®, ou moins de 14 jours avant la naissance, ou si prématurité. Pris en charge à 100 % en maternité, 65 % en ville. Campagne : enfants nés du 14/09/2026 au 28/02/2027 ; rattrapage en ville si né du 21/02/2026 au 13/09/2026."},
+  {n:"Beyfortus® (nirsévimab) 100 mg", s:"1 injection IM unique (poids ≥ 5 kg), au cours de la 1re saison de circulation du VRS", r:"65", opt:true},
+  {n:"Enflonsia® (clesrovimab) 105 mg", s:"1 injection IM unique quel que soit le poids, au cours de la 1re saison de circulation du VRS", r:"65", opt:true,
+   note:"Alternative à Beyfortus®. Prescription par un médecin uniquement (pas par une sage-femme). 1re saison seulement."},
+  {n:"Beyfortus® (nirsévimab) 200 mg", s:"2 injections IM de 100 mg le même jour, avant ou pendant la 2e saison de circulation du VRS", r:"65", opt:true,
+   note:"2e saison, avant 24 mois, si l'enfant reste vulnérable : dysplasie bronchopulmonaire traitée dans les 6 derniers mois ou cardiopathie congénitale avec retentissement hémodynamique. Synagis® : réservé aux prématurés ≤ 35 SA et aux nourrissons à haut risque, administré uniquement à l'hôpital."}
 ]},
 
 {grp:"Enfant", label:"2-4 ans (rattrapage)", title:"Rattrapage méningocoques (2 à 4 ans révolus)", items:[
@@ -173,14 +185,14 @@ const DATA = [
 {grp:"Adulte", label:"27-64 ans", title:"Vaccinations de l'adulte", items:[
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel (45 ans, puis 65 ans)", r:"65"},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100", opt:true, note:"100 % si maladie chronique, IMC ≥ 40 ou entourage à risque ; NR sinon."},
-  {n:"Capvaxive® ou Prevenar 20®", s:"1 dose unique", r:"65", opt:true, note:"Adulte à risque (immunodépression, maladie chronique, diabète...)."},
+  {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", opt:true, note:"Adulte à risque dès 18 ans (immunodépression, asplénie, maladie chronique cardiaque, respiratoire, hépatique ou rénale, diabète, brèche ostéoméningée, implant cochléaire). "+PNEUMO_ADULTE},
   {n:"Shingrix®", s:"2 doses espacées de 2 mois", r:"65", opt:true, note:"Adulte immunodéprimé dès 18 ans."},
   {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Si exposition au risque."}
 ]},
 {grp:"Adulte", label:"65 ans et plus", title:"Vaccinations à partir de 65 ans", items:[
   {n:"Efluelda® ou Fluad®", s:"1 dose par an", r:"100"},
   {n:"Comirnaty®", s:"1 dose à l'automne (et au printemps à partir de 80 ans)", r:"100"},
-  {n:"Capvaxive® ou Prevenar 20®", s:"1 dose unique", r:"65"},
+  {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE},
   {n:"Shingrix®", s:"2 doses espacées de 2 mois", r:"65", note:"Si zona antérieur : au moins 1 an de délai."},
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel tous les 10 ans (65, 75, 85 ans)", r:"65"},
   {n:"Arexvy® ou Abrysvo® ou mResvia®", s:"1 dose unique", r:"NR", opt:true, note:"VRS : à partir de 75 ans, ou dès 65 ans si BPCO ou insuffisance cardiaque. Non remboursé à ce jour."}
@@ -188,12 +200,12 @@ const DATA = [
 
 {grp:"Situations", label:"Grossesse", title:"Vaccinations pendant la grossesse", items:[
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose à partir de 20 SA (à chaque grossesse)", r:"65", note:"Au moins 2 semaines d'écart avec Abrysvo®."},
-  {n:"Abrysvo®", s:"1 dose entre 32 et 36 SA (de septembre à janvier)", r:"100"},
+  {n:"Abrysvo®", s:"1 dose entre 32 et 36 SA, pendant la campagne VRS (septembre 2026 à janvier 2027)", r:"100", note:"Si naissance moins de 14 jours après l'injection ou prématurité : anticorps monoclonal chez le nouveau-né. Non recommandé si la femme enceinte est immunodéprimée, ni en cas de vaccination lors d'une grossesse antérieure : privilégier alors Beyfortus® ou Enflonsia® chez le nouveau-né."},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose pendant la campagne, quel que soit le trimestre", r:"100"},
   {n:"Comirnaty®", s:"1 dose pendant la campagne, quel que soit le trimestre", r:"100"}
 ]},
 {grp:"Situations", label:"Immunosuppresseur (adulte)", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
-  {n:"Capvaxive® ou Prevenar 20®", s:"1 dose unique", r:"65"},
+  {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE},
   {n:"Shingrix®", s:"2 doses espacées de 1 à 2 mois, idéalement terminées 2 semaines avant le traitement", r:"65"},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100"},
   {n:"Comirnaty®", s:"1 dose à l'automne et 1 dose au printemps", r:"100"},
@@ -206,8 +218,10 @@ const DATA = [
   {n:"Bexsero®", s:"2 doses espacées de 1 mois", r:"65", opt:true, note:"Mêmes indications que ci-dessus, ou 15-24 ans."}
 ]},
 {grp:"Situations", label:"Immunosuppresseur (enfant)", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
-  {n:"Vaxneuvance®", s:"1 dose (2 doses à 2 mois d'intervalle entre 2 et 4 ans si non vacciné)", r:"65"},
-  {n:"Pneumovax®", s:"1 dose, au moins 8 semaines après Vaxneuvance®", r:"65"},
+  {n:"Prevenar 20®", s:"1 dose unique (à partir de 15 mois, au moins 8 semaines après le dernier vaccin pneumococcique)", r:"NR", opt:true, note:"Si le schéma pneumococcique du nourrisson est incomplet, avant Capvaxive® (HAS juillet 2026, en remplacement de Vaxneuvance® + Pneumovax®). Non remboursé chez l'enfant au 10/12/2026."},
+  {n:"Capvaxive®", s:"1 dose unique, après un schéma pneumococcique complet (au moins 8 semaines après le dernier vaccin conjugué)", r:"NR", note:"HAS novembre 2026 : enfant de 2 à 17 ans immunodéprimé, asplénique (dont drépanocytose), brèche ostéoméningée ou implant cochléaire. Non remboursé chez l'enfant à ce jour."},
+  {n:"Vaxneuvance®", s:"1 dose (2 doses à 2 mois d'intervalle entre 2 et 4 ans si non vacciné)", r:"65", opt:true, note:"Ancien schéma du calendrier en vigueur, seul remboursé à ce jour, avec Pneumovax® ensuite. Pneumovax® en tension d'approvisionnement en ville."},
+  {n:"Pneumovax®", s:"1 dose, au moins 8 semaines après Vaxneuvance®", r:"65", opt:true},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an à partir de 6 mois (2 doses à 4 semaines d'intervalle la 1re année avant 9 ans)", r:"100"},
   {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant l'initiation du traitement", r:"100", opt:true, note:"Vaccin vivant. Gratuit jusqu'à 17 ans (mention « vaccin ROR gratuit »)."},
   {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Si sérologie VZV négative, à partir de 12 mois. Vaccin vivant."},
@@ -215,7 +229,7 @@ const DATA = [
   {n:"Engerix B 10 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Jusqu'à 15 ans inclus ; 20 µg à partir de 16 ans."}
 ]},
 {grp:"Situations", label:"Asplénie", title:"Vaccinations en cas d'asplénie (adulte)", items:[
-  {n:"Capvaxive® ou Prevenar 20®", s:"1 dose unique", r:"65"},
+  {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE},
   {n:"Nimenrix® ou MenQuadfi® ou Menveo®", s:"1 dose, rappel tous les 5 ans", r:"65"},
   {n:"Bexsero®", s:"2 doses espacées de 1 mois", r:"65"},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100"}
@@ -251,8 +265,13 @@ function li(it, i, on){
     '<button class="x" data-i="'+i+'" title="'+(on?'Retirer':'Ajouter')+'" aria-label="'+(on?'Retirer':'Ajouter')+'">'+(on?'×':'+')+'</button></li>';
 }
 
+const FOOT = ["Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.",
+              "Merci d'apporter le carnet de santé le jour de l'injection des vaccins."];
+const footOf = p => p.foot || FOOT;
+
 function render(){
   const p = DATA[cur], st = chosen[cur];
+  $("#foot").innerHTML = footOf(p).map(t => "<p>"+esc(t)+"</p>").join("");
   $("#title").textContent = p.title + " :";
   let a = "", b = "";
   p.items.forEach((it,i) => { if(st[i]) a += li(it,i,true); else b += li(it,i,false); });
@@ -273,8 +292,7 @@ function text(){
   const p = DATA[cur], st = chosen[cur];
   const out = [p.title + " :", ""];
   p.items.forEach((it,i) => { if(st[i]) out.push("* " + it.n + " : " + it.s); });
-  out.push("", "Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.",
-           "Merci d'apporter le carnet de santé le jour de l'injection des vaccins.");
+  out.push("", ...footOf(p));
   return out.join("\n");
 }
 
