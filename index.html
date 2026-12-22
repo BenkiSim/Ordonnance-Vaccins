@@ -60,6 +60,12 @@ ul.lines li:first-child{border-top:none}
 .legend{max-width:760px;font-size:13px;color:var(--muted);margin-top:18px}
 .legend a{color:var(--accent)}
 .empty{color:var(--muted);font-style:italic;padding:10px 0}
+.q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);font:inherit;font-size:15px;margin:0 0 4px}
+.q:focus{outline:2px solid var(--accent);outline-offset:-1px}
+.noresult{color:var(--muted);font-size:14px;padding:6px 8px}
+details.info{margin-top:4px;font-size:13px}
+details.info summary{cursor:pointer;color:var(--accent);width:max-content;max-width:100%}
+details.info p{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--accent-soft);color:var(--text)}
 .theme{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 8px;margin-top:18px}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
@@ -75,6 +81,7 @@ ul.lines li:first-child{border-top:none}
 <div class="app">
   <aside>
     <div class="brand">OrdoVaccins</div>
+    <input class="q" id="q" type="search" placeholder="Âge, situation, pathologie..." aria-label="Rechercher un profil ou une pathologie" autocomplete="off">
     <nav class="nav" id="nav" aria-label="Profils"></nav>
     <button class="theme" id="theme">Thème clair / sombre</button>
   </aside>
@@ -92,7 +99,7 @@ ul.lines li:first-child{border-top:none}
       <ul class="lines" id="extra"></ul>
     </section>
     <p class="legend">Pastilles affichées à l'écran uniquement (absentes du texte copié) : <span class="pill p65">65 %</span> remboursé à 65 %, <span class="pill p100">100 %</span> pris en charge à 100 %, <span class="pill pNR">NR</span> non remboursé.<br>
-    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 10/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
+    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 22/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
   </main>
 </div>
 
@@ -103,6 +110,49 @@ ul.lines li:first-child{border-top:none}
 */
 const PNEUMO_NOTE = "Schéma remboursé du calendrier en vigueur. La HAS (juillet 2026) recommande Prevenar 20® à 2, 4, 6 et 11 mois, non remboursé chez l'enfant au 10/12/2026 (arrêté attendu). Un schéma débuté avec Vaxneuvance® peut être poursuivi avec Prevenar 20®.";
 const PNEUMO_ADULTE = "HAS juillet 2026 : Capvaxive® à privilégier, Prevenar 20® reste possible. Déjà vacciné par Prevenar 13® ou Pneumovax® : 1 dose au moins 1 an après une dose isolée, au moins 5 ans après le schéma complet. Pas de nouvelle dose si déjà vacciné par Prevenar 20®.";
+const GRIPPE = {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an (Efluelda® ou Fluad® à partir de 65 ans)", r:"100"};
+const COVID  = {n:"Comirnaty®", s:"1 dose à l'automne", r:"100"};
+const PNEUMO = {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE};
+const DTCAP  = {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel (25, 45, 65 ans puis tous les 10 ans)", r:"65"};
+const VRS    = {n:"Arexvy® ou Abrysvo® ou mResvia®", s:"1 dose unique", r:"NR", opt:true, note:"VRS : dès 65 ans en cas de maladie respiratoire ou cardiaque chronique, et à partir de 75 ans. Non remboursé à ce jour."};
+const HEPA   = {n:"Avaxim 160® ou Havrix 1440®", s:"1 dose, rappel 6 à 12 mois plus tard", r:"65", note:"Si non immunisé (IgG anti-VHA négatives). Remboursé pour les personnes à risque."};
+
+/*
+  Informations affichées à l'écran uniquement : k = noms reconnus dans la ligne,
+  c = composition (contre quoi le vaccin est dirigé), p = ce dont il protège.
+*/
+const INFO = [
+  {k:["Infanrix Hexa","Hexyon","Vaxelis"], c:"Vaccin inactivé hexavalent : anatoxines diphtérique et tétanique, antigènes acellulaires de la coqueluche, poliovirus inactivés (types 1, 2 et 3), polyoside capsulaire d'Haemophilus influenzae b conjugué, antigène de surface (AgHBs) du virus de l'hépatite B.", p:"Diphtérie, tétanos, coqueluche, poliomyélite, infections invasives à Haemophilus influenzae b (méningite, épiglottite), hépatite B."},
+  {k:["Vaxneuvance"], c:"Vaccin pneumococcique conjugué 15-valent : polyosides capsulaires de 15 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque (méningite, bactériémie), pneumonies et otites dues aux sérotypes du vaccin."},
+  {k:["Prevenar 13"], c:"Vaccin pneumococcique conjugué 13-valent : polyosides capsulaires de 13 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies et otites dues aux sérotypes du vaccin."},
+  {k:["Prevenar 20"], c:"Vaccin pneumococcique conjugué 20-valent : polyosides capsulaires de 20 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies (et otites chez l'enfant) dues aux sérotypes du vaccin."},
+  {k:["Capvaxive"], c:"Vaccin pneumococcique conjugué 21-valent : polyosides capsulaires de 21 sérotypes, choisis parmi ceux qui causent le plus d'infections invasives chez l'adulte.", p:"Infections invasives à pneumocoque et pneumonies de l'adulte dues aux sérotypes du vaccin."},
+  {k:["Pneumovax"], c:"Vaccin pneumococcique polyosidique non conjugué 23-valent : réponse plus courte, sans mémoire immunitaire.", p:"Infections invasives à pneumocoque dues aux sérotypes du vaccin (complément d'un vaccin conjugué)."},
+  {k:["Rotarix"], c:"Vaccin vivant atténué oral : une souche de rotavirus humain.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
+  {k:["RotaTeq"], c:"Vaccin vivant oral pentavalent : 5 rotavirus réassortants bovins-humains.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
+  {k:["Bexsero"], c:"Vaccin recombinant : 3 protéines de surface du méningocoque B (fHbp, NadA, NHBA) et vésicules de membrane externe.", p:"Infections invasives à méningocoque B (méningite, septicémie, purpura fulminans)."},
+  {k:["Nimenrix","MenQuadfi","Menveo"], c:"Vaccin conjugué tétravalent : polyosides capsulaires des méningocoques A, C, W et Y couplés à une protéine porteuse.", p:"Infections invasives à méningocoques A, C, W et Y (méningite, septicémie, purpura fulminans)."},
+  {k:["Priorix","M-M-RVaxPro"], c:"Vaccin vivant atténué trivalent : virus de la rougeole, des oreillons et de la rubéole.", p:"Rougeole et ses complications (pneumonie, encéphalite), oreillons, rubéole et rubéole congénitale."},
+  {k:["Tetravac"], c:"Vaccin inactivé DTCaP à doses pédiatriques : anatoxines diphtérique et tétanique, coqueluche acellulaire, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite."},
+  {k:["Repevax","Boostrixtetra"], c:"Vaccin inactivé dTcaP à doses réduites d'anatoxine diphtérique et d'antigènes coquelucheux, anatoxine tétanique, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite. Pendant la grossesse, les anticorps transmis protègent aussi le nouveau-né contre la coqueluche."},
+  {k:["Gardasil 9"], c:"Vaccin recombinant : pseudo-particules virales (protéine L1) de 9 types de papillomavirus humains (6, 11, 16, 18, 31, 33, 45, 52, 58).", p:"Lésions précancéreuses et cancers du col de l'utérus, de la vulve, du vagin, et de l'anus liés aux HPV, condylomes (verrues génitales)."},
+  {k:["Engerix"], c:"Vaccin recombinant : antigène de surface (AgHBs) du virus de l'hépatite B, adjuvant aluminique.", p:"Hépatite B aiguë et chronique, et ses complications (cirrhose, carcinome hépatocellulaire)."},
+  {k:["Avaxim","Havrix"], c:"Vaccin inactivé : virus de l'hépatite A entier inactivé, adjuvant aluminique.", p:"Hépatite A (forme grave possible en cas d'hépatopathie chronique)."},
+  {k:["Varilrix"], c:"Vaccin vivant atténué : virus varicelle-zona (souche Oka).", p:"Varicelle et ses complications (surinfections cutanées, pneumopathie, encéphalite)."},
+  {k:["Shingrix"], c:"Vaccin recombinant non vivant : glycoprotéine E du virus varicelle-zona, adjuvant AS01B. Utilisable chez l'immunodéprimé.", p:"Zona et douleurs post-zostériennes."},
+  {k:["Vaxigrip","Influvac"], c:"Vaccin grippal inactivé (virion fragmenté ou sous-unités), produit sur œuf, contenant les souches de la saison recommandées par l'OMS (A/H1N1, A/H3N2, B).", p:"Grippe saisonnière et ses complications (pneumonie, décompensation d'une maladie chronique, hospitalisation)."},
+  {k:["Flucelvax"], c:"Vaccin grippal inactivé produit sur culture cellulaire (et non sur œuf), souches de la saison.", p:"Grippe saisonnière et ses complications."},
+  {k:["Efluelda"], c:"Vaccin grippal inactivé haute dose : 4 fois plus d'hémagglutinine par souche que la dose standard, pour compenser l'immunosénescence.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
+  {k:["Fluad"], c:"Vaccin grippal inactivé adjuvanté (MF59), pour renforcer la réponse immunitaire.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
+  {k:["Comirnaty"], c:"Vaccin à ARN messager codant la protéine Spike du SARS-CoV-2, adapté chaque saison au variant circulant.", p:"Formes graves, hospitalisations et décès liés à la Covid-19."},
+  {k:["Arexvy"], c:"Vaccin recombinant : protéine F du VRS en conformation préfusion, adjuvant AS01E.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
+  {k:["Abrysvo"], c:"Vaccin recombinant bivalent non adjuvanté : protéine F préfusion des VRS A et B.", p:"Infections respiratoires basses à VRS chez l'adulte. Pendant la grossesse, les anticorps transmis protègent le nourrisson contre la bronchiolite pendant ses premiers mois."},
+  {k:["mResvia"], c:"Vaccin à ARN messager codant la protéine F préfusion du VRS.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
+  {k:["Beyfortus"], c:"Anticorps monoclonal (nirsévimab) dirigé contre la protéine F préfusion du VRS, à demi-vie prolongée. Immunisation passive : protection immédiate, sans réponse immunitaire à produire.", p:"Bronchiolites et infections respiratoires basses à VRS, avec hospitalisation, pendant au moins 5 mois (une saison)."},
+  {k:["Enflonsia"], c:"Anticorps monoclonal (clesrovimab) dirigé contre la protéine F du VRS, à demi-vie prolongée. Immunisation passive.", p:"Bronchiolites et infections respiratoires basses à VRS pendant la 1re saison."},
+  {k:["Synagis"], c:"Anticorps monoclonal (palivizumab) dirigé contre la protéine F du VRS, à demi-vie courte (injections mensuelles).", p:"Formes graves d'infection à VRS chez le nourrisson à haut risque."}
+];
+
 const DATA = [
 {grp:"Nourrisson", label:"2 mois", title:"Vaccinations de l'âge de 2 mois", items:[
   {n:"Infanrix Hexa® ou Hexyon® ou Vaxelis®", s:"1re dose (schéma 2, 4 et 11 mois)", r:"65"},
@@ -140,7 +190,7 @@ const DATA = [
 {grp:"Nourrisson", label:"16-18 mois", title:"Vaccination de l'âge de 16-18 mois", items:[
   {n:"Priorix® ou M-M-RVaxPro®", s:"2e dose", r:"100", note:"Gratuit jusqu'à 17 ans : ordonnance isolée avec la mention « vaccin ROR gratuit »."}
 ]},
-{grp:"Nourrisson", label:"Bronchiolite (VRS)", title:"Prévention des infections à VRS (bronchiolite) du nourrisson", foot:["Administration possible par un médecin, une sage-femme ou un infirmier.", "Merci d'apporter le carnet de santé le jour de l'injection."], items:[
+{grp:"Nourrisson", label:"Bronchiolite (VRS)", kw:"nirsevimab anticorps monoclonal", title:"Prévention des infections à VRS (bronchiolite) du nourrisson", foot:["Administration possible par un médecin, une sage-femme ou un infirmier.", "Merci d'apporter le carnet de santé le jour de l'injection."], items:[
   {n:"Beyfortus® (nirsévimab) 50 mg", s:"1 injection IM unique (poids < 5 kg), au cours de la 1re saison de circulation du VRS", r:"65",
    note:"Si la mère n'a pas reçu Abrysvo®, ou moins de 14 jours avant la naissance, ou si prématurité. Pris en charge à 100 % en maternité, 65 % en ville. Campagne : enfants nés du 14/09/2026 au 28/02/2027 ; rattrapage en ville si né du 21/02/2026 au 13/09/2026."},
   {n:"Beyfortus® (nirsévimab) 100 mg", s:"1 injection IM unique (poids ≥ 5 kg), au cours de la 1re saison de circulation du VRS", r:"65", opt:true},
@@ -198,13 +248,13 @@ const DATA = [
   {n:"Arexvy® ou Abrysvo® ou mResvia®", s:"1 dose unique", r:"NR", opt:true, note:"VRS : à partir de 75 ans, ou dès 65 ans si BPCO ou insuffisance cardiaque. Non remboursé à ce jour."}
 ]},
 
-{grp:"Situations", label:"Grossesse", title:"Vaccinations pendant la grossesse", items:[
+{grp:"Situations", label:"Grossesse", kw:"enceinte", title:"Vaccinations pendant la grossesse", items:[
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose à partir de 20 SA (à chaque grossesse)", r:"65", note:"Au moins 2 semaines d'écart avec Abrysvo®."},
   {n:"Abrysvo®", s:"1 dose entre 32 et 36 SA, pendant la campagne VRS (septembre 2026 à janvier 2027)", r:"100", note:"Si naissance moins de 14 jours après l'injection ou prématurité : anticorps monoclonal chez le nouveau-né. Non recommandé si la femme enceinte est immunodéprimée, ni en cas de vaccination lors d'une grossesse antérieure : privilégier alors Beyfortus® ou Enflonsia® chez le nouveau-né."},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose pendant la campagne, quel que soit le trimestre", r:"100"},
   {n:"Comirnaty®", s:"1 dose pendant la campagne, quel que soit le trimestre", r:"100"}
 ]},
-{grp:"Situations", label:"Immunosuppresseur (adulte)", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
+{grp:"Situations", label:"Immunosuppresseur (adulte)", kw:"biotherapie corticoides methotrexate anti-tnf rituximab jak mici crohn rectocolite polyarthrite spondylarthrite psoriasis lupus sclerose en plaques vascularite", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
   {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE},
   {n:"Shingrix®", s:"2 doses espacées de 1 à 2 mois, idéalement terminées 2 semaines avant le traitement", r:"65"},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100"},
@@ -213,11 +263,11 @@ const DATA = [
   {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Si sérologie VZV négative. Vaccin vivant."},
   {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Personnes nées depuis 1980 avec moins de 2 doses. Vaccin vivant."},
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", opt:true, note:"Jusqu'à 26 ans. Chez l'immunodéprimé, toujours 3 doses."},
-  {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Si non immunisé (Ac anti-HBs)."},
+  {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Si non immunisé (Ac anti-HBs). Immunodéprimé exposé : 2 doses de 20 µg à chaque injection, à M0, M1, M2 et M6 (calendrier 2026)."},
   {n:"Nimenrix® ou MenQuadfi® ou Menveo®", s:"1 dose unique", r:"65", opt:true, note:"Si asplénie, déficit en complément, anti-complément, greffe de CSH, ou 11-24 ans."},
   {n:"Bexsero®", s:"2 doses espacées de 1 mois", r:"65", opt:true, note:"Mêmes indications que ci-dessus, ou 15-24 ans."}
 ]},
-{grp:"Situations", label:"Immunosuppresseur (enfant)", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
+{grp:"Situations", label:"Immunosuppresseur (enfant)", kw:"biotherapie corticoides methotrexate anti-tnf mici crohn arthrite juvenile pediatrie", title:"Mise à jour du calendrier vaccinal avant début d'un traitement immunosuppresseur", items:[
   {n:"Prevenar 20®", s:"1 dose unique (à partir de 15 mois, au moins 8 semaines après le dernier vaccin pneumococcique)", r:"NR", opt:true, note:"Si le schéma pneumococcique du nourrisson est incomplet, avant Capvaxive® (HAS juillet 2026, en remplacement de Vaxneuvance® + Pneumovax®). Non remboursé chez l'enfant au 10/12/2026."},
   {n:"Capvaxive®", s:"1 dose unique, après un schéma pneumococcique complet (au moins 8 semaines après le dernier vaccin conjugué)", r:"NR", note:"HAS novembre 2026 : enfant de 2 à 17 ans immunodéprimé, asplénique (dont drépanocytose), brèche ostéoméningée ou implant cochléaire. Non remboursé chez l'enfant à ce jour."},
   {n:"Vaxneuvance®", s:"1 dose (2 doses à 2 mois d'intervalle entre 2 et 4 ans si non vacciné)", r:"65", opt:true, note:"Ancien schéma du calendrier en vigueur, seul remboursé à ce jour, avec Pneumovax® ensuite. Pneumovax® en tension d'approvisionnement en ville."},
@@ -228,7 +278,7 @@ const DATA = [
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6 (à partir de 9 ans)", r:"65", opt:true, note:"Remboursé de 11 à 26 ans."},
   {n:"Engerix B 10 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Jusqu'à 15 ans inclus ; 20 µg à partir de 16 ans."}
 ]},
-{grp:"Situations", label:"Asplénie", title:"Vaccinations en cas d'asplénie (adulte)", items:[
+{grp:"Situations", label:"Asplénie", kw:"drepanocytose splenectomie asplenie fonctionnelle rate", title:"Vaccinations en cas d'asplénie (adulte)", items:[
   {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE},
   {n:"Nimenrix® ou MenQuadfi® ou Menveo®", s:"1 dose, rappel tous les 5 ans", r:"65"},
   {n:"Bexsero®", s:"2 doses espacées de 1 mois", r:"65"},
@@ -238,6 +288,67 @@ const DATA = [
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose si dernier rappel coqueluche de plus de 10 ans", r:"65"},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose pendant la campagne", r:"100", note:"100 % pour l'entourage d'un nourrisson à risque de moins de 6 mois ; NR sinon."},
   {n:"Priorix® ou M-M-RVaxPro®", s:"2 doses au total espacées d'au moins 1 mois", r:"65", opt:true, note:"Personnes nées depuis 1980."}
+]},
+
+{grp:"Pathologies (adulte)", label:"Diabète", title:"Mise à jour des vaccinations (diabète)", items:[
+  GRIPPE, COVID, PNEUMO, DTCAP
+]},
+{grp:"Pathologies (adulte)", label:"BPCO, asthme, insuffisance respiratoire", kw:"bronchopathie emphyseme mucoviscidose dilatation des bronches ddb fibrose pulmonaire", title:"Mise à jour des vaccinations (maladie respiratoire chronique)", items:[
+  GRIPPE, COVID, PNEUMO, DTCAP, VRS
+]},
+{grp:"Pathologies (adulte)", label:"Insuffisance cardiaque, cardiopathie", kw:"coronaropathie valvulopathie cardiomyopathie infarctus", title:"Mise à jour des vaccinations (maladie cardiaque chronique)", items:[
+  GRIPPE, COVID, PNEUMO, DTCAP, VRS
+]},
+{grp:"Pathologies (adulte)", label:"Insuffisance rénale, dialyse", kw:"irc mrc nephropathie syndrome nephrotique hemodialyse", title:"Mise à jour des vaccinations (insuffisance rénale chronique)", items:[
+  GRIPPE, COVID, PNEUMO,
+  {n:"Engerix B 20 µg®", s:"2 doses de 20 µg (soit 40 µg) à chaque injection, à M0, M1, M2 et M6 ; contrôle des anticorps anti-HBs 1 à 2 mois après la dernière injection", r:"65",
+   note:"Schéma du calendrier 2026 pour l'insuffisant rénal chronique, le dialysé ou en attente de greffe, de préférence tôt dans l'évolution de la maladie rénale. HBVaxPro 40® existe mais n'est pas remboursé. Si anti-HBs < 10 UI/L : doses supplémentaires (avis spécialisé)."},
+  DTCAP
+]},
+{grp:"Pathologies (adulte)", label:"Hépatopathie chronique, cirrhose", kw:"hepatite c vhc vhb mash nash alcool foie", title:"Mise à jour des vaccinations (hépatopathie chronique)", items:[
+  GRIPPE, COVID, PNEUMO, HEPA,
+  {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", note:"Si non immunisé (sérologie VHB). Contrôle des anticorps anti-HBs après la vaccination."},
+  DTCAP
+]},
+{grp:"Pathologies (adulte)", label:"Infection par le VIH", kw:"vih sida", title:"Mise à jour des vaccinations (infection par le VIH)", items:[
+  GRIPPE, COVID, PNEUMO,
+  {n:"Shingrix®", s:"2 doses espacées de 2 mois", r:"65", note:"Recommandé chez l'adulte immunodéprimé dès 18 ans."},
+  {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6 ; contrôle des anticorps anti-HBs 4 semaines après la dernière injection", r:"65",
+   note:"Schéma standard si bon contrôle immunovirologique depuis plus d'un an, nadir CD4 > 200/µL et pas de facteur de mauvaise réponse. Sinon : 2 doses de 20 µg à chaque injection, à M0, M1, M2 et M6."},
+  {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", note:"Toujours 3 doses chez l'immunodéprimé. Remboursé jusqu'à 26 ans révolus."},
+  DTCAP,
+  {...HEPA, opt:true, note:"Si non immunisé et facteur de risque (HSH, co-infection VHB ou VHC, hépatopathie, usage de drogues, voyage). Sérologie 4 à 8 semaines après la 2e dose."},
+  {n:"Priorix® ou M-M-RVaxPro®", s:"2 doses au total espacées d'au moins 1 mois", r:"65", opt:true, note:"Vaccin vivant : uniquement si CD4 ≥ 200/µL. Personnes nées depuis 1980 non immunisées."},
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines", r:"65", opt:true, note:"Vaccin vivant : uniquement si CD4 ≥ 200/µL et sérologie VZV négative."}
+]},
+{grp:"Pathologies (adulte)", label:"Cancer, chimiothérapie", kw:"tumeur solide hemopathie lymphome leucemie myelome oncologie", title:"Mise à jour des vaccinations (cancer, chimiothérapie)", items:[
+  GRIPPE,
+  {...COVID, s:"1 dose à l'automne et 1 dose au printemps"},
+  PNEUMO,
+  {n:"Shingrix®", s:"2 doses espacées de 1 à 2 mois", r:"65", note:"Idéalement avant la chimiothérapie, sinon à distance des cures. Vaccins vivants contre-indiqués pendant le traitement et au moins 6 mois après."},
+  DTCAP
+]},
+{grp:"Pathologies (adulte)", label:"Avant greffe d'organe", kw:"transplantation greffe renale hepatique cardiaque pulmonaire", title:"Mise à jour du calendrier vaccinal avant greffe d'organe", items:[
+  PNEUMO, GRIPPE,
+  {...COVID, s:"1 dose à l'automne et 1 dose au printemps"},
+  {n:"Shingrix®", s:"2 doses espacées de 1 à 2 mois", r:"65"},
+  {n:"Engerix B 20 µg®", s:"2 doses de 20 µg (soit 40 µg) à chaque injection, à M0, M1, M2 et M6 ; contrôle des anticorps anti-HBs", r:"65", note:"Si non immunisé. Schéma renforcé du calendrier 2026 pour les candidats à la greffe insuffisants rénaux."},
+  DTCAP,
+  {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant la greffe", r:"65", opt:true, note:"Vaccin vivant, contre-indiqué après la greffe."},
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, au moins 4 semaines avant la greffe", r:"65", opt:true, note:"Si sérologie VZV négative. Vaccin vivant, contre-indiqué après la greffe."},
+  {...HEPA, opt:true, note:"Si non immunisé, en particulier avant greffe hépatique."},
+  {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", opt:true, note:"Jusqu'à 26 ans révolus."}
+]},
+{grp:"Pathologies (adulte)", label:"Déficit en complément, anti-complément", kw:"eculizumab ravulizumab soliris ultomiris hpn shu properdine", title:"Vaccinations en cas de déficit en complément ou de traitement anti-complément", items:[
+  {n:"Nimenrix® ou MenQuadfi® ou Menveo®", s:"1 dose, rappel tous les 5 ans", r:"65", note:"Au moins 2 semaines avant le début d'un anti-complément (sinon antibioprophylaxie)."},
+  {n:"Bexsero®", s:"2 doses espacées de 1 mois", r:"65", note:"Rappel si le risque persiste, selon l'avis spécialisé."},
+  PNEUMO, GRIPPE
+]},
+{grp:"Pathologies (adulte)", label:"Brèche ostéoméningée, implant cochléaire", kw:"fuite lcr rhinorrhee cerebrospinale", title:"Vaccination en cas de brèche ostéoméningée ou d'implant cochléaire", items:[
+  PNEUMO, DTCAP
+]},
+{grp:"Pathologies (adulte)", label:"Obésité (IMC ≥ 40)", kw:"obesite morbide", title:"Mise à jour des vaccinations (obésité, IMC ≥ 40)", items:[
+  GRIPPE, COVID, DTCAP
 ]}
 ];
 
@@ -248,21 +359,38 @@ const chosen = {}; // index profil -> tableau de booléens
 
 function pill(r){ const t = {"65":"65 %","100":"100 %","NR":"NR"}[r]; return '<span class="pill p'+r+'">'+t+'</span>'; }
 
+const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+// Un profil correspond si chaque mot tapé figure dans son libellé, son groupe, ses mots-clés ou ses vaccins.
+function match(p, q){
+  const hay = norm([p.grp, p.label, p.title, p.kw || "", p.items.map(it => it.n).join(" ")].join(" "));
+  return norm(q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
+}
+function visible(){ const q = $("#q").value.trim(); return DATA.map((p,i) => i).filter(i => !q || match(DATA[i], q)); }
+
 function renderNav(){
   let h = "", last = "";
-  DATA.forEach((p,i)=>{
+  visible().forEach(i => {
+    const p = DATA[i];
     if(p.grp !== last){ h += '<div class="grp">'+esc(p.grp)+'</div>'; last = p.grp; }
     h += '<button data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+esc(p.label)+'</button>';
   });
-  $("#nav").innerHTML = h;
+  $("#nav").innerHTML = h || '<div class="noresult">Aucun profil trouvé.</div>';
   $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => show(+b.dataset.i));
 }
 
 function li(it, i, on){
-  return '<li><span><span class="n">'+esc(it.n)+'</span> : '+esc(it.s)+
-    (it.note ? '<span class="note">'+esc(it.note)+'</span>' : '')+'</span>'+
+  return '<li><div><span class="n">'+esc(it.n)+'</span> : '+esc(it.s)+
+    (it.note ? '<span class="note">'+esc(it.note)+'</span>' : '')+info(it.n)+'</div>'+
     pill(it.r)+
     '<button class="x" data-i="'+i+'" title="'+(on?'Retirer':'Ajouter')+'" aria-label="'+(on?'Retirer':'Ajouter')+'">'+(on?'×':'+')+'</button></li>';
+}
+
+function info(n){
+  const found = INFO.filter(e => e.k.some(k => n.includes(k)));
+  if(!found.length) return "";
+  return '<details class="info"><summary>Cible et protection</summary>' + found.map(e =>
+    '<p><b>' + esc(e.k.filter(k => n.includes(k)).join(", ")) + '</b> : ' + esc(e.c) + '<br><b>Protège contre :</b> ' + esc(e.p) + '</p>'
+  ).join("") + '</details>';
 }
 
 const FOOT = ["Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.",
@@ -302,6 +430,11 @@ $("#copy").onclick = async () => {
   catch(e){ const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
   $("#ok").textContent = "Copié";
   setTimeout(() => $("#ok").textContent = "", 1500);
+};
+$("#q").oninput = renderNav;
+$("#q").onkeydown = e => {
+  if(e.key === "Enter"){ const v = visible(); if(v.length) show(v[0]); }
+  if(e.key === "Escape"){ $("#q").value = ""; renderNav(); }
 };
 $("#theme").onclick = () => {
   const r = document.documentElement;
