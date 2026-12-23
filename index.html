@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>OrdoVaccins</title>
-<meta name="description" content="Ordonnances vaccinales prêtes à copier selon l'âge et la situation (calendrier vaccinal 2026).">
+<meta name="description" content="Ordonnances vaccinales prêtes à copier selon l'âge, la situation ou la pathologie (calendrier vaccinal 2026).">
 <style>
 :root{
   --bg:#f4f5f7; --paper:#ffffff; --text:#1b1f24; --muted:#69717c; --line:#e2e5ea;
@@ -27,52 +27,58 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
-.app{display:grid;grid-template-columns:230px minmax(0,1fr);max-width:1100px;margin:0 auto;min-height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1100px;margin:0 auto;min-height:100vh}
 aside{padding:20px 12px 20px 16px;border-right:1px solid var(--line)}
-.brand{font-weight:700;font-size:18px;margin:0 0 14px 8px}
-.grp{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.5px;color:var(--muted);margin:14px 0 4px 8px}
-.nav button{display:block;width:100%;text-align:left;background:none;border:none;padding:6px 8px;border-radius:6px;font-size:15px}
-.nav button:hover{background:var(--accent-soft)}
-.nav button[aria-current="true"]{background:var(--accent);color:#fff;font-weight:600}
+.brand{font-weight:700;font-size:18px;margin:0 0 12px 4px}
+.q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);font:inherit;font-size:15px;margin:0 0 8px}
+.q:focus{outline:2px solid var(--accent);outline-offset:-1px}
+details.grp{border-top:1px solid var(--line)}
+details.grp summary{list-style:none;cursor:pointer;padding:9px 4px;font-weight:600;font-size:15px;display:flex;justify-content:space-between}
+details.grp summary::-webkit-details-marker{display:none}
+details.grp summary::after{content:"+";color:var(--muted);font-weight:400}
+details.grp[open] summary::after{content:"\2212"}
+.grp-body{padding:0 0 8px}
+.grp-body button{display:block;width:100%;text-align:left;background:none;border:none;padding:5px 10px;border-radius:6px;font-size:15px}
+.grp-body button:hover{background:var(--accent-soft)}
+.grp-body button[aria-current="true"]{background:var(--accent);color:#fff;font-weight:600}
+.noresult{color:var(--muted);font-size:14px;padding:6px 4px}
 main{padding:20px 16px 40px}
 .paper{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:20px;max-width:760px}
-.head{display:flex;align-items:flex-start;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 h1{font-size:19px;margin:0}
 .copy{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;font-size:16px}
 .copy:hover{filter:brightness(1.08)}
 .ok{color:var(--g);font-size:14px;margin-left:8px}
-ul.lines{list-style:none;margin:16px 0 0;padding:0}
-ul.lines li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:10px;align-items:start;padding:10px 0;border-top:1px solid var(--line)}
+.hint{font-size:13px;color:var(--muted);margin:6px 0 0}
+ul.lines{list-style:none;margin:12px 0 0;padding:0}
+ul.lines li{border-top:1px solid var(--line);padding:10px 0}
 ul.lines li:first-child{border-top:none}
-.n{font-weight:600}
-.note{display:block;font-size:13px;color:var(--muted);margin-top:2px}
+.row{display:grid;grid-template-columns:22px minmax(0,1fr) auto;gap:10px;align-items:start;cursor:pointer}
+.row input{width:18px;height:18px;margin:3px 0 0;accent-color:var(--accent);cursor:pointer}
+.mal{font-weight:600}
+.vac{display:block;font-size:15px}
+li.off .mal, li.off .vac{color:var(--muted)}
+li.off .vac{text-decoration:line-through}
 .pill{font-size:12px;font-weight:600;padding:2px 8px;border-radius:999px;white-space:nowrap;margin-top:2px}
 .p65{background:var(--g-soft);color:var(--g)}
 .p100{background:var(--t-soft);color:var(--t)}
 .pNR{background:var(--r-soft);color:var(--r)}
-.x{border:1px solid var(--line);background:none;border-radius:6px;width:28px;height:28px;line-height:1;color:var(--muted)}
-.x:hover{border-color:var(--accent);color:var(--accent)}
-.foot{margin-top:14px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
+details.more{margin:2px 0 0 32px;font-size:13px}
+details.more summary{cursor:pointer;color:var(--muted);width:max-content}
+details.more summary:hover{color:var(--accent)}
+details.more p{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--accent-soft)}
+li.emla{border-top:1px dashed var(--line)}
+.foot{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
 .foot p{margin:2px 0}
-.extra{max-width:760px;margin-top:18px}
-.extra h2{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 6px}
-.extra ul.lines li{padding:8px 0}
-.legend{max-width:760px;font-size:13px;color:var(--muted);margin-top:18px}
+.legend{max-width:760px;font-size:13px;color:var(--muted);margin-top:14px}
 .legend a{color:var(--accent)}
-.empty{color:var(--muted);font-style:italic;padding:10px 0}
-.q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);font:inherit;font-size:15px;margin:0 0 4px}
-.q:focus{outline:2px solid var(--accent);outline-offset:-1px}
-.noresult{color:var(--muted);font-size:14px;padding:6px 8px}
-details.info{margin-top:4px;font-size:13px}
-details.info summary{cursor:pointer;color:var(--accent);width:max-content;max-width:100%}
-details.info p{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--accent-soft);color:var(--text)}
-.theme{background:none;border:none;color:var(--muted);font-size:13px;padding:4px 8px;margin-top:18px}
+.theme{background:none;border:none;color:var(--muted);font-size:13px;padding:4px;margin-top:14px}
 @media (max-width:760px){
   .app{grid-template-columns:minmax(0,1fr)}
   aside{border-right:none;border-bottom:1px solid var(--line);padding:12px 16px}
-  .nav{display:flex;flex-wrap:wrap;gap:4px}
-  .nav .grp{width:100%;margin:8px 0 0}
-  .nav button{display:inline-block;width:auto;border:1px solid var(--line)}
+  .grp-body{display:flex;flex-wrap:wrap;gap:6px}
+  .grp-body button{display:inline-block;width:auto;border:1px solid var(--line)}
+  .paper{padding:16px}
   .theme{display:none}
 }
 </style>
@@ -81,8 +87,8 @@ details.info p{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--accen
 <div class="app">
   <aside>
     <div class="brand">OrdoVaccins</div>
-    <input class="q" id="q" type="search" placeholder="Âge, situation, pathologie..." aria-label="Rechercher un profil ou une pathologie" autocomplete="off">
-    <nav class="nav" id="nav" aria-label="Profils"></nav>
+    <input class="q" id="q" type="search" placeholder="Pathologie, âge..." aria-label="Rechercher un profil ou une pathologie" autocomplete="off">
+    <nav id="nav" aria-label="Profils"></nav>
     <button class="theme" id="theme">Thème clair / sombre</button>
   </aside>
   <main>
@@ -91,15 +97,12 @@ details.info p{margin:4px 0 0;padding:6px 10px;border-left:3px solid var(--accen
         <h1 id="title"></h1>
         <div><button class="copy" id="copy">Copier l'ordonnance</button><span class="ok" id="ok"></span></div>
       </div>
+      <p class="hint">Cocher ou décocher les lignes à garder sur l'ordonnance.</p>
       <ul class="lines" id="lines"></ul>
       <div class="foot" id="foot"></div>
     </section>
-    <section class="extra" id="extraBox">
-      <h2>À ajouter si besoin</h2>
-      <ul class="lines" id="extra"></ul>
-    </section>
-    <p class="legend">Pastilles affichées à l'écran uniquement (absentes du texte copié) : <span class="pill p65">65 %</span> remboursé à 65 %, <span class="pill p100">100 %</span> pris en charge à 100 %, <span class="pill pNR">NR</span> non remboursé.<br>
-    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 22/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
+    <p class="legend"><span class="pill p65">65 %</span> <span class="pill p100">100 %</span> <span class="pill pNR">NR</span> : remboursement, affiché à l'écran seulement. « Détails » : remarques, composition du vaccin et maladies prévenues (jamais copiés).<br>
+    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 23/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
   </main>
 </div>
 
@@ -118,39 +121,39 @@ const VRS    = {n:"Arexvy® ou Abrysvo® ou mResvia®", s:"1 dose unique", r:"NR
 const HEPA   = {n:"Avaxim 160® ou Havrix 1440®", s:"1 dose, rappel 6 à 12 mois plus tard", r:"65", note:"Si non immunisé (IgG anti-VHA négatives). Remboursé pour les personnes à risque."};
 
 /*
-  Informations affichées à l'écran uniquement : k = noms reconnus dans la ligne,
+  Informations affichées à l'écran uniquement : d = maladie visée (titre de la ligne), k = noms reconnus dans la ligne,
   c = composition (contre quoi le vaccin est dirigé), p = ce dont il protège.
 */
 const INFO = [
-  {k:["Infanrix Hexa","Hexyon","Vaxelis"], c:"Vaccin inactivé hexavalent : anatoxines diphtérique et tétanique, antigènes acellulaires de la coqueluche, poliovirus inactivés (types 1, 2 et 3), polyoside capsulaire d'Haemophilus influenzae b conjugué, antigène de surface (AgHBs) du virus de l'hépatite B.", p:"Diphtérie, tétanos, coqueluche, poliomyélite, infections invasives à Haemophilus influenzae b (méningite, épiglottite), hépatite B."},
-  {k:["Vaxneuvance"], c:"Vaccin pneumococcique conjugué 15-valent : polyosides capsulaires de 15 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque (méningite, bactériémie), pneumonies et otites dues aux sérotypes du vaccin."},
-  {k:["Prevenar 13"], c:"Vaccin pneumococcique conjugué 13-valent : polyosides capsulaires de 13 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies et otites dues aux sérotypes du vaccin."},
-  {k:["Prevenar 20"], c:"Vaccin pneumococcique conjugué 20-valent : polyosides capsulaires de 20 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies (et otites chez l'enfant) dues aux sérotypes du vaccin."},
-  {k:["Capvaxive"], c:"Vaccin pneumococcique conjugué 21-valent : polyosides capsulaires de 21 sérotypes, choisis parmi ceux qui causent le plus d'infections invasives chez l'adulte.", p:"Infections invasives à pneumocoque et pneumonies de l'adulte dues aux sérotypes du vaccin."},
-  {k:["Pneumovax"], c:"Vaccin pneumococcique polyosidique non conjugué 23-valent : réponse plus courte, sans mémoire immunitaire.", p:"Infections invasives à pneumocoque dues aux sérotypes du vaccin (complément d'un vaccin conjugué)."},
-  {k:["Rotarix"], c:"Vaccin vivant atténué oral : une souche de rotavirus humain.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
-  {k:["RotaTeq"], c:"Vaccin vivant oral pentavalent : 5 rotavirus réassortants bovins-humains.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
-  {k:["Bexsero"], c:"Vaccin recombinant : 3 protéines de surface du méningocoque B (fHbp, NadA, NHBA) et vésicules de membrane externe.", p:"Infections invasives à méningocoque B (méningite, septicémie, purpura fulminans)."},
-  {k:["Nimenrix","MenQuadfi","Menveo"], c:"Vaccin conjugué tétravalent : polyosides capsulaires des méningocoques A, C, W et Y couplés à une protéine porteuse.", p:"Infections invasives à méningocoques A, C, W et Y (méningite, septicémie, purpura fulminans)."},
-  {k:["Priorix","M-M-RVaxPro"], c:"Vaccin vivant atténué trivalent : virus de la rougeole, des oreillons et de la rubéole.", p:"Rougeole et ses complications (pneumonie, encéphalite), oreillons, rubéole et rubéole congénitale."},
-  {k:["Tetravac"], c:"Vaccin inactivé DTCaP à doses pédiatriques : anatoxines diphtérique et tétanique, coqueluche acellulaire, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite."},
-  {k:["Repevax","Boostrixtetra"], c:"Vaccin inactivé dTcaP à doses réduites d'anatoxine diphtérique et d'antigènes coquelucheux, anatoxine tétanique, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite. Pendant la grossesse, les anticorps transmis protègent aussi le nouveau-né contre la coqueluche."},
-  {k:["Gardasil 9"], c:"Vaccin recombinant : pseudo-particules virales (protéine L1) de 9 types de papillomavirus humains (6, 11, 16, 18, 31, 33, 45, 52, 58).", p:"Lésions précancéreuses et cancers du col de l'utérus, de la vulve, du vagin, et de l'anus liés aux HPV, condylomes (verrues génitales)."},
-  {k:["Engerix"], c:"Vaccin recombinant : antigène de surface (AgHBs) du virus de l'hépatite B, adjuvant aluminique.", p:"Hépatite B aiguë et chronique, et ses complications (cirrhose, carcinome hépatocellulaire)."},
-  {k:["Avaxim","Havrix"], c:"Vaccin inactivé : virus de l'hépatite A entier inactivé, adjuvant aluminique.", p:"Hépatite A (forme grave possible en cas d'hépatopathie chronique)."},
-  {k:["Varilrix"], c:"Vaccin vivant atténué : virus varicelle-zona (souche Oka).", p:"Varicelle et ses complications (surinfections cutanées, pneumopathie, encéphalite)."},
-  {k:["Shingrix"], c:"Vaccin recombinant non vivant : glycoprotéine E du virus varicelle-zona, adjuvant AS01B. Utilisable chez l'immunodéprimé.", p:"Zona et douleurs post-zostériennes."},
-  {k:["Vaxigrip","Influvac"], c:"Vaccin grippal inactivé (virion fragmenté ou sous-unités), produit sur œuf, contenant les souches de la saison recommandées par l'OMS (A/H1N1, A/H3N2, B).", p:"Grippe saisonnière et ses complications (pneumonie, décompensation d'une maladie chronique, hospitalisation)."},
-  {k:["Flucelvax"], c:"Vaccin grippal inactivé produit sur culture cellulaire (et non sur œuf), souches de la saison.", p:"Grippe saisonnière et ses complications."},
-  {k:["Efluelda"], c:"Vaccin grippal inactivé haute dose : 4 fois plus d'hémagglutinine par souche que la dose standard, pour compenser l'immunosénescence.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
-  {k:["Fluad"], c:"Vaccin grippal inactivé adjuvanté (MF59), pour renforcer la réponse immunitaire.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
-  {k:["Comirnaty"], c:"Vaccin à ARN messager codant la protéine Spike du SARS-CoV-2, adapté chaque saison au variant circulant.", p:"Formes graves, hospitalisations et décès liés à la Covid-19."},
-  {k:["Arexvy"], c:"Vaccin recombinant : protéine F du VRS en conformation préfusion, adjuvant AS01E.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
-  {k:["Abrysvo"], c:"Vaccin recombinant bivalent non adjuvanté : protéine F préfusion des VRS A et B.", p:"Infections respiratoires basses à VRS chez l'adulte. Pendant la grossesse, les anticorps transmis protègent le nourrisson contre la bronchiolite pendant ses premiers mois."},
-  {k:["mResvia"], c:"Vaccin à ARN messager codant la protéine F préfusion du VRS.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
-  {k:["Beyfortus"], c:"Anticorps monoclonal (nirsévimab) dirigé contre la protéine F préfusion du VRS, à demi-vie prolongée. Immunisation passive : protection immédiate, sans réponse immunitaire à produire.", p:"Bronchiolites et infections respiratoires basses à VRS, avec hospitalisation, pendant au moins 5 mois (une saison)."},
-  {k:["Enflonsia"], c:"Anticorps monoclonal (clesrovimab) dirigé contre la protéine F du VRS, à demi-vie prolongée. Immunisation passive.", p:"Bronchiolites et infections respiratoires basses à VRS pendant la 1re saison."},
-  {k:["Synagis"], c:"Anticorps monoclonal (palivizumab) dirigé contre la protéine F du VRS, à demi-vie courte (injections mensuelles).", p:"Formes graves d'infection à VRS chez le nourrisson à haut risque."}
+  {d:"Diphtérie, tétanos, coqueluche, polio, Hib, hépatite B", k:["Infanrix Hexa","Hexyon","Vaxelis"], c:"Vaccin inactivé hexavalent : anatoxines diphtérique et tétanique, antigènes acellulaires de la coqueluche, poliovirus inactivés (types 1, 2 et 3), polyoside capsulaire d'Haemophilus influenzae b conjugué, antigène de surface (AgHBs) du virus de l'hépatite B.", p:"Diphtérie, tétanos, coqueluche, poliomyélite, infections invasives à Haemophilus influenzae b (méningite, épiglottite), hépatite B."},
+  {d:"Pneumocoque", k:["Vaxneuvance"], c:"Vaccin pneumococcique conjugué 15-valent : polyosides capsulaires de 15 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque (méningite, bactériémie), pneumonies et otites dues aux sérotypes du vaccin."},
+  {d:"Pneumocoque", k:["Prevenar 13"], c:"Vaccin pneumococcique conjugué 13-valent : polyosides capsulaires de 13 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies et otites dues aux sérotypes du vaccin."},
+  {d:"Pneumocoque", k:["Prevenar 20"], c:"Vaccin pneumococcique conjugué 20-valent : polyosides capsulaires de 20 sérotypes de Streptococcus pneumoniae couplés à une protéine porteuse.", p:"Infections invasives à pneumocoque, pneumonies (et otites chez l'enfant) dues aux sérotypes du vaccin."},
+  {d:"Pneumocoque", k:["Capvaxive"], c:"Vaccin pneumococcique conjugué 21-valent : polyosides capsulaires de 21 sérotypes, choisis parmi ceux qui causent le plus d'infections invasives chez l'adulte.", p:"Infections invasives à pneumocoque et pneumonies de l'adulte dues aux sérotypes du vaccin."},
+  {d:"Pneumocoque", k:["Pneumovax"], c:"Vaccin pneumococcique polyosidique non conjugué 23-valent : réponse plus courte, sans mémoire immunitaire.", p:"Infections invasives à pneumocoque dues aux sérotypes du vaccin (complément d'un vaccin conjugué)."},
+  {d:"Rotavirus", k:["Rotarix"], c:"Vaccin vivant atténué oral : une souche de rotavirus humain.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
+  {d:"Rotavirus", k:["RotaTeq"], c:"Vaccin vivant oral pentavalent : 5 rotavirus réassortants bovins-humains.", p:"Gastro-entérites à rotavirus et déshydratation sévère du nourrisson."},
+  {d:"Méningocoque B", k:["Bexsero"], c:"Vaccin recombinant : 3 protéines de surface du méningocoque B (fHbp, NadA, NHBA) et vésicules de membrane externe.", p:"Infections invasives à méningocoque B (méningite, septicémie, purpura fulminans)."},
+  {d:"Méningocoques A, C, W, Y", k:["Nimenrix","MenQuadfi","Menveo"], c:"Vaccin conjugué tétravalent : polyosides capsulaires des méningocoques A, C, W et Y couplés à une protéine porteuse.", p:"Infections invasives à méningocoques A, C, W et Y (méningite, septicémie, purpura fulminans)."},
+  {d:"Rougeole, oreillons, rubéole", k:["Priorix","M-M-RVaxPro"], c:"Vaccin vivant atténué trivalent : virus de la rougeole, des oreillons et de la rubéole.", p:"Rougeole et ses complications (pneumonie, encéphalite), oreillons, rubéole et rubéole congénitale."},
+  {d:"Diphtérie, tétanos, coqueluche, polio", k:["Tetravac"], c:"Vaccin inactivé DTCaP à doses pédiatriques : anatoxines diphtérique et tétanique, coqueluche acellulaire, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite."},
+  {d:"Diphtérie, tétanos, coqueluche, polio", k:["Repevax","Boostrixtetra"], c:"Vaccin inactivé dTcaP à doses réduites d'anatoxine diphtérique et d'antigènes coquelucheux, anatoxine tétanique, poliovirus inactivés.", p:"Diphtérie, tétanos, coqueluche, poliomyélite. Pendant la grossesse, les anticorps transmis protègent aussi le nouveau-né contre la coqueluche."},
+  {d:"Papillomavirus (HPV)", k:["Gardasil 9"], c:"Vaccin recombinant : pseudo-particules virales (protéine L1) de 9 types de papillomavirus humains (6, 11, 16, 18, 31, 33, 45, 52, 58).", p:"Lésions précancéreuses et cancers du col de l'utérus, de la vulve, du vagin, et de l'anus liés aux HPV, condylomes (verrues génitales)."},
+  {d:"Hépatite B", k:["Engerix"], c:"Vaccin recombinant : antigène de surface (AgHBs) du virus de l'hépatite B, adjuvant aluminique.", p:"Hépatite B aiguë et chronique, et ses complications (cirrhose, carcinome hépatocellulaire)."},
+  {d:"Hépatite A", k:["Avaxim","Havrix"], c:"Vaccin inactivé : virus de l'hépatite A entier inactivé, adjuvant aluminique.", p:"Hépatite A (forme grave possible en cas d'hépatopathie chronique)."},
+  {d:"Varicelle", k:["Varilrix"], c:"Vaccin vivant atténué : virus varicelle-zona (souche Oka).", p:"Varicelle et ses complications (surinfections cutanées, pneumopathie, encéphalite)."},
+  {d:"Zona", k:["Shingrix"], c:"Vaccin recombinant non vivant : glycoprotéine E du virus varicelle-zona, adjuvant AS01B. Utilisable chez l'immunodéprimé.", p:"Zona et douleurs post-zostériennes."},
+  {d:"Grippe", k:["Vaxigrip","Influvac"], c:"Vaccin grippal inactivé (virion fragmenté ou sous-unités), produit sur œuf, contenant les souches de la saison recommandées par l'OMS (A/H1N1, A/H3N2, B).", p:"Grippe saisonnière et ses complications (pneumonie, décompensation d'une maladie chronique, hospitalisation)."},
+  {d:"Grippe", k:["Flucelvax"], c:"Vaccin grippal inactivé produit sur culture cellulaire (et non sur œuf), souches de la saison.", p:"Grippe saisonnière et ses complications."},
+  {d:"Grippe", k:["Efluelda"], c:"Vaccin grippal inactivé haute dose : 4 fois plus d'hémagglutinine par souche que la dose standard, pour compenser l'immunosénescence.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
+  {d:"Grippe", k:["Fluad"], c:"Vaccin grippal inactivé adjuvanté (MF59), pour renforcer la réponse immunitaire.", p:"Grippe saisonnière et ses complications chez la personne de 65 ans et plus."},
+  {d:"Covid-19", k:["Comirnaty"], c:"Vaccin à ARN messager codant la protéine Spike du SARS-CoV-2, adapté chaque saison au variant circulant.", p:"Formes graves, hospitalisations et décès liés à la Covid-19."},
+  {d:"VRS", k:["Arexvy"], c:"Vaccin recombinant : protéine F du VRS en conformation préfusion, adjuvant AS01E.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
+  {d:"VRS", k:["Abrysvo"], c:"Vaccin recombinant bivalent non adjuvanté : protéine F préfusion des VRS A et B.", p:"Infections respiratoires basses à VRS chez l'adulte. Pendant la grossesse, les anticorps transmis protègent le nourrisson contre la bronchiolite pendant ses premiers mois."},
+  {d:"VRS", k:["mResvia"], c:"Vaccin à ARN messager codant la protéine F préfusion du VRS.", p:"Infections respiratoires basses à VRS chez l'adulte âgé ou fragile."},
+  {d:"VRS (bronchiolite)", k:["Beyfortus"], c:"Anticorps monoclonal (nirsévimab) dirigé contre la protéine F préfusion du VRS, à demi-vie prolongée. Immunisation passive : protection immédiate, sans réponse immunitaire à produire.", p:"Bronchiolites et infections respiratoires basses à VRS, avec hospitalisation, pendant au moins 5 mois (une saison)."},
+  {d:"VRS (bronchiolite)", k:["Enflonsia"], c:"Anticorps monoclonal (clesrovimab) dirigé contre la protéine F du VRS, à demi-vie prolongée. Immunisation passive.", p:"Bronchiolites et infections respiratoires basses à VRS pendant la 1re saison."},
+  {d:"VRS (bronchiolite)", k:["Synagis"], c:"Anticorps monoclonal (palivizumab) dirigé contre la protéine F du VRS, à demi-vie courte (injections mensuelles).", p:"Formes graves d'infection à VRS chez le nourrisson à haut risque."}
 ];
 
 const DATA = [
@@ -356,41 +359,50 @@ const $ = s => document.querySelector(s);
 const esc = s => String(s).replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 let cur = 0;
 const chosen = {}; // index profil -> tableau de booléens
+let emla = true;   // patch EMLA coché par défaut sur chaque ordonnance
 
-function pill(r){ const t = {"65":"65 %","100":"100 %","NR":"NR"}[r]; return '<span class="pill p'+r+'">'+t+'</span>'; }
+const EMLA = {d:"Anesthésie locale", n:"EMLA® 5 % patch", s:"1 patch à appliquer sur le site de chaque injection, 1 heure avant le vaccin",
+  note:"Retirer le patch juste avant l'injection. Moins de 3 mois : 1 patch au maximum, 1 heure au maximum. De 3 à 12 mois : 2 patchs au maximum, 4 heures au maximum. Inutile pour les vaccins oraux."};
+
+function pill(r){ if(!r) return ""; const t = {"65":"65 %","100":"100 %","NR":"NR"}[r]; return '<span class="pill p'+r+'">'+t+'</span>'; }
 
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
-// Un profil correspond si chaque mot tapé figure dans son libellé, son groupe, ses mots-clés ou ses vaccins.
+const infosOf = n => INFO.filter(e => e.k.some(k => n.includes(k)));
+// Maladie visée par une ligne : celle de la première fiche INFO reconnue.
+const malOf = it => it.d || (infosOf(it.n)[0] || {}).d || "Vaccin";
+
+// Un profil correspond si chaque mot tapé figure dans son libellé, son groupe, ses mots-clés, ses vaccins ou les maladies visées.
 function match(p, q){
-  const hay = norm([p.grp, p.label, p.title, p.kw || "", p.items.map(it => it.n).join(" ")].join(" "));
+  const hay = norm([p.grp, p.label, p.title, p.kw || "", p.items.map(it => it.n + " " + malOf(it)).join(" ")].join(" "));
   return norm(q).split(/\s+/).filter(Boolean).every(w => hay.includes(w));
 }
 function visible(){ const q = $("#q").value.trim(); return DATA.map((p,i) => i).filter(i => !q || match(DATA[i], q)); }
 
 function renderNav(){
-  let h = "", last = "";
+  const q = $("#q").value.trim(), groups = [];
   visible().forEach(i => {
-    const p = DATA[i];
-    if(p.grp !== last){ h += '<div class="grp">'+esc(p.grp)+'</div>'; last = p.grp; }
-    h += '<button data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+esc(p.label)+'</button>';
+    const g = DATA[i].grp;
+    if(!groups.length || groups[groups.length-1].g !== g) groups.push({g, ids:[]});
+    groups[groups.length-1].ids.push(i);
   });
-  $("#nav").innerHTML = h || '<div class="noresult">Aucun profil trouvé.</div>';
+  $("#nav").innerHTML = groups.map(({g, ids}) =>
+    '<details class="grp"'+(q || ids.includes(cur) ? ' open' : '')+'><summary>'+esc(g)+'</summary><div class="grp-body">'+
+    ids.map(i => '<button data-i="'+i+'"'+(i===cur?' aria-current="true"':'')+'>'+esc(DATA[i].label)+'</button>').join("")+
+    '</div></details>'
+  ).join("") || '<div class="noresult">Aucun profil trouvé.</div>';
   $("#nav").querySelectorAll("button").forEach(b => b.onclick = () => show(+b.dataset.i));
 }
 
-function li(it, i, on){
-  return '<li><div><span class="n">'+esc(it.n)+'</span> : '+esc(it.s)+
-    (it.note ? '<span class="note">'+esc(it.note)+'</span>' : '')+info(it.n)+'</div>'+
-    pill(it.r)+
-    '<button class="x" data-i="'+i+'" title="'+(on?'Retirer':'Ajouter')+'" aria-label="'+(on?'Retirer':'Ajouter')+'">'+(on?'×':'+')+'</button></li>';
+function more(it){
+  const parts = [];
+  if(it.note) parts.push('<p>'+esc(it.note)+'</p>');
+  infosOf(it.n).forEach(e => parts.push('<p><b>'+esc(e.k.filter(k => it.n.includes(k)).join(", "))+'</b> : '+esc(e.c)+'<br><b>Protège contre :</b> '+esc(e.p)+'</p>'));
+  return parts.length ? '<details class="more"><summary>Détails</summary>'+parts.join("")+'</details>' : "";
 }
 
-function info(n){
-  const found = INFO.filter(e => e.k.some(k => n.includes(k)));
-  if(!found.length) return "";
-  return '<details class="info"><summary>Cible et protection</summary>' + found.map(e =>
-    '<p><b>' + esc(e.k.filter(k => n.includes(k)).join(", ")) + '</b> : ' + esc(e.c) + '<br><b>Protège contre :</b> ' + esc(e.p) + '</p>'
-  ).join("") + '</details>';
+function line(it, key, on, cls){
+  return '<li class="'+(cls||"")+(on?'':' off')+'"><label class="row"><input type="checkbox" data-k="'+key+'"'+(on?' checked':'')+'>'+
+    '<span><span class="mal">'+esc(malOf(it))+'</span><span class="vac">'+esc(it.n)+' : '+esc(it.s)+'</span></span>'+pill(it.r)+'</label>'+more(it)+'</li>';
 }
 
 const FOOT = ["Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.",
@@ -399,14 +411,16 @@ const footOf = p => p.foot || FOOT;
 
 function render(){
   const p = DATA[cur], st = chosen[cur];
+  $("#title").textContent = p.title;
+  // Lignes proposées par défaut d'abord, puis lignes facultatives (décochées).
+  const order = p.items.map((it,i) => i).sort((a,b) => (p.items[a].opt?1:0) - (p.items[b].opt?1:0));
+  $("#lines").innerHTML = order.map(i => line(p.items[i], i, st[i])).join("") + line(EMLA, "emla", emla, "emla");
   $("#foot").innerHTML = footOf(p).map(t => "<p>"+esc(t)+"</p>").join("");
-  $("#title").textContent = p.title + " :";
-  let a = "", b = "";
-  p.items.forEach((it,i) => { if(st[i]) a += li(it,i,true); else b += li(it,i,false); });
-  $("#lines").innerHTML = a || '<li class="empty">Aucun vaccin sélectionné.</li>';
-  $("#extra").innerHTML = b;
-  $("#extraBox").style.display = b ? "" : "none";
-  document.querySelectorAll(".x").forEach(x => x.onclick = () => { st[+x.dataset.i] = !st[+x.dataset.i]; render(); });
+  $("#lines").querySelectorAll("input").forEach(c => c.onchange = () => {
+    if(c.dataset.k === "emla") emla = c.checked; else st[+c.dataset.k] = c.checked;
+    try{ localStorage.setItem("ordovaccins.emla", emla ? "1" : "0"); }catch(e){}
+    render();
+  });
 }
 
 function show(i){
@@ -420,6 +434,7 @@ function text(){
   const p = DATA[cur], st = chosen[cur];
   const out = [p.title + " :", ""];
   p.items.forEach((it,i) => { if(st[i]) out.push("* " + it.n + " : " + it.s); });
+  if(emla) out.push("* " + EMLA.n + " : " + EMLA.s);
   out.push("", ...footOf(p));
   return out.join("\n");
 }
@@ -443,6 +458,7 @@ $("#theme").onclick = () => {
   try{ localStorage.setItem("ordovaccins.theme", r.dataset.theme); }catch(e){}
 };
 try{ const t = localStorage.getItem("ordovaccins.theme"); if(t) document.documentElement.dataset.theme = t; }catch(e){}
+try{ if(localStorage.getItem("ordovaccins.emla") === "0") emla = false; }catch(e){}
 let start = 0;
 try{ const s = parseInt(localStorage.getItem("ordovaccins.p"), 10); if(s >= 0 && s < DATA.length) start = s; }catch(e){}
 show(start);
