@@ -1,5 +1,7 @@
 # OrdoVaccins
 
+Site en ligne : https://benkisim.github.io/ordovaccins/
+
 Aide à la prescription des vaccins : ordonnances prêtes à copier-coller selon l'âge, la situation ou la pathologie du patient, avec le schéma vaccinal et le statut de remboursement (65 %, 100 %, NR).
 
 - Fichier unique `index.html`, sans dépendance : il s'ouvre directement dans un navigateur ou se publie avec GitHub Pages.
