@@ -27,7 +27,7 @@
 html,body{margin:0}
 body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button{font:inherit;cursor:pointer;color:inherit}
-.app{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1100px;margin:0 auto;min-height:100vh}
+.app{display:grid;grid-template-columns:240px minmax(0,1fr);max-width:1400px;margin:0 auto;min-height:100vh}
 aside{padding:20px 12px 20px 16px;border-right:1px solid var(--line)}
 .brand{font-weight:700;font-size:18px;margin:0 0 12px 4px}
 .q{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:8px;background:var(--paper);color:var(--text);font:inherit;font-size:15px;margin:0 0 8px}
@@ -48,6 +48,17 @@ main{padding:20px 16px 40px}
 h1{font-size:19px;margin:0}
 .copy{background:var(--accent);color:#fff;border:none;border-radius:8px;padding:10px 18px;font-weight:600;font-size:16px}
 .copy:hover{filter:brightness(1.08)}
+.reset{background:none;border:1px solid var(--line);border-radius:8px;padding:9px 14px;font-size:15px;color:var(--muted);margin-left:6px}
+.reset:hover{border-color:var(--accent);color:var(--accent)}
+.work{display:grid;grid-template-columns:minmax(0,1fr);gap:16px;align-items:start}
+.work .paper{max-width:none}
+.preview{background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:16px 18px}
+.preview h2{font-size:14px;font-weight:600;color:var(--muted);margin:0 0 8px;text-transform:uppercase;letter-spacing:.5px}
+.preview pre{margin:0;white-space:pre-wrap;word-wrap:break-word;font:14px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+@media (min-width:1180px){
+  .work{grid-template-columns:minmax(0,1fr) 340px}
+  .preview{position:sticky;top:16px;max-height:calc(100vh - 32px);overflow:auto}
+}
 .ok{color:var(--g);font-size:14px;margin-left:8px}
 .hint{font-size:13px;color:var(--muted);margin:6px 0 0}
 ul.lines{list-style:none;margin:12px 0 0;padding:0}
@@ -92,15 +103,21 @@ li.emla{border-top:1px dashed var(--line)}
     <button class="theme" id="theme">Thème clair / sombre</button>
   </aside>
   <main>
-    <section class="paper" aria-live="polite">
+    <div class="work">
+    <section class="paper">
       <div class="head">
         <h1 id="title"></h1>
-        <div><button class="copy" id="copy">Copier l'ordonnance</button><span class="ok" id="ok"></span></div>
+        <div><button class="copy" id="copy">Copier l'ordonnance</button><button class="reset" id="reset" title="Revenir aux vaccins proposés par défaut pour tous les profils">Réinitialiser</button><span class="ok" id="ok"></span></div>
       </div>
       <p class="hint">Cocher ou décocher les lignes à garder sur l'ordonnance.</p>
       <ul class="lines" id="lines"></ul>
       <div class="foot" id="foot"></div>
     </section>
+    <section class="preview" aria-live="polite">
+      <h2>Aperçu de l'ordonnance</h2>
+      <pre id="preview"></pre>
+    </section>
+    </div>
     <p class="legend"><span class="pill p65">65 %</span> <span class="pill p100">100 %</span> <span class="pill pNR">NR</span> : remboursement, affiché à l'écran seulement. « Détails » : remarques, composition du vaccin et maladies prévenues (jamais copiés).<br>
     Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 23/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
   </main>
@@ -203,7 +220,7 @@ const DATA = [
    note:"2e saison, avant 24 mois, si l'enfant reste vulnérable : dysplasie bronchopulmonaire traitée dans les 6 derniers mois ou cardiopathie congénitale avec retentissement hémodynamique. Synagis® : réservé aux prématurés ≤ 35 SA et aux nourrissons à haut risque, administré uniquement à l'hôpital."}
 ]},
 
-{grp:"Enfant", label:"2-4 ans (rattrapage)", title:"Rattrapage méningocoques (2 à 4 ans révolus)", items:[
+{grp:"Enfant", label:"2-4 ans (rattrapage)", title:"Rattrapage méningocoques (2 à 4 ans révolus)", notitle:true, items:[
   {n:"Nimenrix® ou MenQuadfi® ou Menveo®", s:"1 dose unique", r:"65", note:"Même si déjà vacciné contre le méningocoque C. Remboursé pour les enfants nés de 2020 à 2024."},
   {n:"Bexsero®", s:"2 doses espacées d'au moins 1 mois", r:"65"}
 ]},
@@ -421,6 +438,7 @@ function render(){
     try{ localStorage.setItem("ordovaccins.emla", emla ? "1" : "0"); }catch(e){}
     render();
   });
+  $("#preview").textContent = text();
 }
 
 function show(i){
@@ -432,10 +450,11 @@ function show(i){
 
 function text(){
   const p = DATA[cur], st = chosen[cur];
-  const out = [p.title + " :", ""];
-  p.items.forEach((it,i) => { if(st[i]) out.push("* " + it.n + " : " + it.s); });
-  if(emla) out.push("* " + EMLA.n + " : " + EMLA.s);
-  out.push("", ...footOf(p));
+  // notitle : pas de phrase d'introduction sur l'ordonnance copiée. Une ligne vide sépare chaque spécialité.
+  const out = p.notitle ? [] : [p.title + " :", ""];
+  p.items.forEach((it,i) => { if(st[i]) out.push("* " + it.n + " : " + it.s, ""); });
+  if(emla) out.push("* " + EMLA.n + " : " + EMLA.s, "");
+  out.push(...footOf(p));
   return out.join("\n");
 }
 
@@ -444,6 +463,14 @@ $("#copy").onclick = async () => {
   try { await navigator.clipboard.writeText(t); }
   catch(e){ const ta = document.createElement("textarea"); ta.value = t; document.body.appendChild(ta); ta.select(); document.execCommand("copy"); ta.remove(); }
   $("#ok").textContent = "Copié";
+  setTimeout(() => $("#ok").textContent = "", 1500);
+};
+$("#reset").onclick = () => {
+  Object.keys(chosen).forEach(k => delete chosen[k]);
+  emla = true;
+  try{ localStorage.setItem("ordovaccins.emla", "1"); }catch(e){}
+  show(cur);
+  $("#ok").textContent = "Réinitialisé";
   setTimeout(() => $("#ok").textContent = "", 1500);
 };
 $("#q").oninput = renderNav;

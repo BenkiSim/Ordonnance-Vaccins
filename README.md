@@ -6,6 +6,7 @@ Aide à la prescription des vaccins : ordonnances prêtes à copier-coller selon
 - Données : calendrier des vaccinations 2026, avis HAS, mesvaccins.net, ameli.fr (remboursements vérifiés le 23/12/2026).
 - Le champ de recherche filtre les profils par âge, situation, pathologie ou mot-clé (par exemple « dialyse », « drépanocytose », « Crohn »).
 - Chaque ligne affiche la maladie visée puis le vaccin et son schéma, avec une case à cocher pour la garder ou non sur l'ordonnance.
+- Un aperçu en direct montre le texte exact de l'ordonnance finale (une ligne vide entre chaque spécialité) ; « Réinitialiser » rétablit les choix par défaut de tous les profils.
 - Une ligne EMLA® patch est ajoutée à chaque ordonnance, cochée par défaut (le choix est mémorisé).
 - « Détails », replié par défaut, regroupe les remarques, la composition du vaccin et ce dont il protège (tableau `INFO`), à l'écran uniquement.
 - Le remboursement est affiché à l'écran (pastilles) mais n'apparaît pas dans le texte copié.
