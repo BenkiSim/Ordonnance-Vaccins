@@ -1,6 +1,6 @@
 # OrdoVaccins
 
-Site en ligne : https://benkisim.github.io/ordovaccins/
+Site en ligne : https://benkisim.github.io/Ordonnance-Vaccins/
 
 Aide à la prescription des vaccins : ordonnances prêtes à copier-coller selon l'âge, la situation ou la pathologie du patient, avec le schéma vaccinal et le statut de remboursement (65 %, 100 %, NR).
 
