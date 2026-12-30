@@ -81,6 +81,7 @@ details.more p{margin:6px 0 0;padding:6px 10px;border-left:3px solid var(--accen
 li.emla{border-top:1px dashed var(--line)}
 .foot{margin-top:6px;padding-top:12px;border-top:1px dashed var(--line);font-size:14px;color:var(--muted)}
 .foot p{margin:2px 0}
+.stale{max-width:760px;margin:0 0 12px;padding:8px 12px;border-radius:8px;background:var(--r-soft);color:var(--r);font-size:14px}
 .legend{max-width:760px;font-size:13px;color:var(--muted);margin-top:14px}
 .legend a{color:var(--accent)}
 .theme{background:none;border:none;color:var(--muted);font-size:13px;padding:4px;margin-top:14px}
@@ -103,6 +104,7 @@ li.emla{border-top:1px dashed var(--line)}
     <button class="theme" id="theme">Thème clair / sombre</button>
   </aside>
   <main>
+    <p class="stale" id="stale" hidden>Remboursements vérifiés il y a plus de 45 jours : à contrôler avant prescription.</p>
     <div class="work">
     <section class="paper">
       <div class="head">
@@ -118,8 +120,8 @@ li.emla{border-top:1px dashed var(--line)}
       <pre id="preview"></pre>
     </section>
     </div>
-    <p class="legend"><span class="pill p65">65 %</span> <span class="pill p100">100 %</span> <span class="pill pNR">NR</span> : remboursement, affiché à l'écran seulement. « Détails » : remarques, composition du vaccin et maladies prévenues (jamais copiés).<br>
-    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, ameli.fr (vérifié le 30/12/2026). Outil d'aide : vérifier le carnet et les contre-indications.</p>
+    <p class="legend"><span class="pill p65">65 %</span> <span class="pill p100">100 %</span> <span class="pill pNR">NR</span> : remboursement, affiché à l'écran seulement. « selon cas » : uniquement dans certaines situations (voir « Détails »). « Détails » : remarques, composition du vaccin et maladies prévenues (jamais copiés).<br>
+    Sources : calendrier des vaccinations 2026, HAS, <a href="https://www.mesvaccins.net/" target="_blank" rel="noopener">mesvaccins.net</a>, base de données publique des médicaments, ameli.fr (vérifié le <span id="verif">30/12/2026</span>). Outil d'aide : vérifier le carnet et les contre-indications.</p>
   </main>
 </div>
 
@@ -135,7 +137,7 @@ const COVID  = {n:"Comirnaty®", s:"1 dose à l'automne", r:"100"};
 const PNEUMO = {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", note:PNEUMO_ADULTE};
 const DTCAP  = {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel (25, 45, 65 ans puis tous les 10 ans)", r:"65"};
 const VRS    = {n:"Arexvy® ou Abrysvo® ou mResvia®", s:"1 dose unique", r:"NR", opt:true, note:"VRS : dès 65 ans en cas de maladie respiratoire ou cardiaque chronique, et à partir de 75 ans. Non remboursé à ce jour."};
-const HEPA   = {n:"Avaxim 160® ou Havrix 1440®", s:"1 dose, rappel 6 à 12 mois plus tard", r:"65", note:"Si non immunisé (IgG anti-VHA négatives). Remboursé pour les personnes à risque."};
+const HEPA   = {n:"Avaxim 160® ou Havrix 1440®", s:"1 dose, rappel 6 à 12 mois plus tard", r:"65", note:"Si non immunisé (IgG anti-VHA négatives). Remboursé à 65 % en cas d'hépatopathie chronique, de mucoviscidose ou chez les HSH ; NR sinon (voyage notamment)."};
 
 /*
   Informations affichées à l'écran uniquement : d = maladie visée (titre de la ligne), k = noms reconnus dans la ligne,
@@ -227,7 +229,7 @@ const DATA = [
 ]},
 {grp:"Enfant", label:"6 ans", title:"Rappel de l'âge de 6 ans", items:[
   {n:"Tetravac-acellulaire®", s:"1 dose de rappel", r:"65"},
-  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an (2 doses à 4 semaines d'intervalle la 1re année avant 9 ans)", r:"65", opt:true, note:"65 % sans comorbidité, 100 % si maladie chronique."}
+  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an (2 doses à 4 semaines d'intervalle la 1re année avant 9 ans)", r:"65", opt:true, note:"65 % sans maladie chronique (bon de prise en charge spécifique à imprimer par le prescripteur), 100 % si maladie chronique."}
 ]},
 
 {grp:"Adolescent", label:"11-14 ans", title:"Vaccinations de l'adolescent (11-14 ans)", items:[
@@ -255,7 +257,7 @@ const DATA = [
 ]},
 {grp:"Adulte", label:"27-64 ans", title:"Vaccinations de l'adulte", items:[
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel (45 ans, puis 65 ans)", r:"65"},
-  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100", opt:true, note:"100 % si maladie chronique, IMC ≥ 40 ou entourage à risque ; NR sinon."},
+  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100", c:true, opt:true, note:"100 % si maladie chronique, IMC ≥ 40 ou entourage à risque ; NR sinon."},
   {n:"Capvaxive® (ou Prevenar 20®)", s:"1 dose unique", r:"65", opt:true, note:"Adulte à risque dès 18 ans (immunodépression, asplénie, maladie chronique cardiaque, respiratoire, hépatique ou rénale, diabète, brèche ostéoméningée, implant cochléaire). "+PNEUMO_ADULTE},
   {n:"Shingrix®", s:"2 doses espacées de 2 mois", r:"65", opt:true, note:"Adulte immunodéprimé dès 18 ans."},
   {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Si exposition au risque."}
@@ -281,7 +283,7 @@ const DATA = [
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an", r:"100"},
   {n:"Comirnaty®", s:"1 dose à l'automne et 1 dose au printemps", r:"100"},
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose de rappel, puis tous les 10 ans", r:"65"},
-  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Si sérologie VZV négative. Vaccin vivant."},
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", c:true, opt:true, note:"Si sérologie VZV négative. Vaccin vivant. Remboursé à 65 % seulement dans les cas prévus par l'arrêté (notamment femme en âge de procréer) ; NR sinon."},
   {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Personnes nées depuis 1980 avec moins de 2 doses. Vaccin vivant."},
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", opt:true, note:"Jusqu'à 26 ans. Chez l'immunodéprimé, toujours 3 doses."},
   {n:"Engerix B 20 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Si non immunisé (Ac anti-HBs). Immunodéprimé exposé : 2 doses de 20 µg à chaque injection, à M0, M1, M2 et M6 (calendrier 2026)."},
@@ -295,7 +297,7 @@ const DATA = [
   {n:"Pneumovax®", s:"1 dose, au moins 8 semaines après le dernier vaccin conjugué", r:"65", opt:true, note:"Remboursé à 65 %. La HAS (juillet 2026) recommande d'arrêter son utilisation. Tension d'approvisionnement depuis le 30/09/2026."},
   {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose par an à partir de 6 mois (2 doses à 4 semaines d'intervalle la 1re année avant 9 ans)", r:"100"},
   {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant l'initiation du traitement", r:"100", opt:true, note:"Vaccin vivant. Gratuit jusqu'à 17 ans (mention « vaccin ROR gratuit »)."},
-  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", opt:true, note:"Si sérologie VZV négative, à partir de 12 mois. Vaccin vivant."},
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, à réaliser au moins 4 semaines avant l'initiation du traitement", r:"65", c:true, opt:true, note:"Si sérologie VZV négative, à partir de 12 mois. Vaccin vivant. Remboursé à 65 % de 12 à 18 ans, chez la jeune fille en âge de procréer et avant une greffe d'organe solide ; NR sinon."},
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6 (à partir de 9 ans)", r:"65", opt:true, note:"Remboursé de 11 à 26 ans."},
   {n:"Engerix B 10 µg®", s:"3 doses à M0, M1 et M6", r:"65", opt:true, note:"Jusqu'à 15 ans inclus ; 20 µg à partir de 16 ans."}
 ]},
@@ -307,7 +309,7 @@ const DATA = [
 ]},
 {grp:"Situations", label:"Entourage d'un nourrisson", title:"Vaccinations de l'entourage d'un nourrisson", items:[
   {n:"Repevax® ou Boostrixtetra®", s:"1 dose si dernier rappel coqueluche de plus de 10 ans", r:"65"},
-  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose pendant la campagne", r:"100", note:"100 % pour l'entourage d'un nourrisson à risque de moins de 6 mois ; NR sinon."},
+  {n:"Vaxigrip® ou Influvac® ou Flucelvax®", s:"1 dose pendant la campagne", r:"100", c:true, note:"100 % pour l'entourage d'un nourrisson à risque de moins de 6 mois ; NR sinon."},
   {n:"Priorix® ou M-M-RVaxPro®", s:"2 doses au total espacées d'au moins 1 mois", r:"65", opt:true, note:"Personnes nées depuis 1980."}
 ]},
 
@@ -338,9 +340,9 @@ const DATA = [
    note:"Schéma standard si bon contrôle immunovirologique depuis plus d'un an, nadir CD4 > 200/µL et pas de facteur de mauvaise réponse. Sinon : 2 doses de 20 µg à chaque injection, à M0, M1, M2 et M6."},
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", note:"Toujours 3 doses chez l'immunodéprimé. Remboursé jusqu'à 26 ans révolus."},
   DTCAP,
-  {...HEPA, opt:true, note:"Si non immunisé et facteur de risque (HSH, co-infection VHB ou VHC, hépatopathie, usage de drogues, voyage). Sérologie 4 à 8 semaines après la 2e dose."},
+  {...HEPA, opt:true, c:true, note:"Si non immunisé et facteur de risque (HSH, co-infection VHB ou VHC, hépatopathie, usage de drogues, voyage). Sérologie 4 à 8 semaines après la 2e dose. Remboursé à 65 % en cas d'hépatopathie chronique ou chez les HSH ; NR pour l'usage de drogues ou le voyage seuls."},
   {n:"Priorix® ou M-M-RVaxPro®", s:"2 doses au total espacées d'au moins 1 mois", r:"65", opt:true, note:"Vaccin vivant : uniquement si CD4 ≥ 200/µL. Personnes nées depuis 1980 non immunisées."},
-  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines", r:"65", opt:true, note:"Vaccin vivant : uniquement si CD4 ≥ 200/µL et sérologie VZV négative."}
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines", r:"65", c:true, opt:true, note:"Vaccin vivant : uniquement si CD4 ≥ 200/µL et sérologie VZV négative. Remboursé à 65 % chez la femme en âge de procréer ; NR en dehors des cas prévus par l'arrêté."}
 ]},
 {grp:"Pathologies (adulte)", label:"Cancer, chimiothérapie", kw:"tumeur solide hemopathie lymphome leucemie myelome oncologie", title:"Mise à jour des vaccinations (cancer, chimiothérapie)", items:[
   GRIPPE,
@@ -356,8 +358,8 @@ const DATA = [
   {n:"Engerix B 20 µg®", s:"2 doses de 20 µg (soit 40 µg) à chaque injection, à M0, M1, M2 et M6 ; contrôle des anticorps anti-HBs", r:"65", note:"Si non immunisé. Schéma renforcé du calendrier 2026 pour les candidats à la greffe insuffisants rénaux."},
   DTCAP,
   {n:"Priorix® ou M-M-RVaxPro®", s:"compléter à 2 doses (1 mois d'intervalle), au moins 4 semaines avant la greffe", r:"65", opt:true, note:"Vaccin vivant, contre-indiqué après la greffe."},
-  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, au moins 4 semaines avant la greffe", r:"65", opt:true, note:"Si sérologie VZV négative. Vaccin vivant, contre-indiqué après la greffe."},
-  {...HEPA, opt:true, note:"Si non immunisé, en particulier avant greffe hépatique."},
+  {n:"Varilrix®", s:"2 doses espacées de 6 à 10 semaines, au moins 4 semaines avant la greffe", r:"65", c:true, opt:true, note:"Si sérologie VZV négative. Vaccin vivant, contre-indiqué après la greffe. Chez l'adulte, l'arrêté ne prévoit pas de prise en charge au titre de la greffe : 65 % chez la femme en âge de procréer, NR sinon."},
+  {...HEPA, opt:true, c:true, note:"Si non immunisé, en particulier avant greffe hépatique. Remboursé à 65 % en cas d'hépatopathie chronique, de mucoviscidose ou chez les HSH ; NR sinon."},
   {n:"Gardasil 9®", s:"3 doses à M0, M2 et M6", r:"65", opt:true, note:"Jusqu'à 26 ans révolus."}
 ]},
 {grp:"Pathologies (adulte)", label:"Déficit en complément, anti-complément", kw:"eculizumab ravulizumab soliris ultomiris hpn shu properdine", title:"Vaccinations en cas de déficit en complément ou de traitement anti-complément", items:[
@@ -382,7 +384,8 @@ let emla = true;   // patch EMLA coché par défaut sur chaque ordonnance
 const EMLA = {d:"Anesthésie locale", n:"EMLA® 5 % patch", s:"1 patch à appliquer sur le site de chaque injection, 1 heure avant le vaccin",
   note:"Retirer le patch juste avant l'injection. Moins de 3 mois : 1 patch au maximum, 1 heure au maximum. De 3 à 12 mois : 2 patchs au maximum, 4 heures au maximum. Inutile pour les vaccins oraux."};
 
-function pill(r){ if(!r) return ""; const t = {"65":"65 %","100":"100 %","NR":"NR"}[r]; return '<span class="pill p'+r+'">'+t+'</span>'; }
+// c = remboursement limité à certaines situations (précisées dans « Détails »).
+function pill(r, c){ if(!r) return ""; const t = {"65":"65 %","100":"100 %","NR":"NR"}[r]; return '<span class="pill p'+r+'">'+t+(c?" selon cas":"")+'</span>'; }
 
 const norm = s => String(s).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 const infosOf = n => INFO.filter(e => e.k.some(k => n.includes(k)));
@@ -420,7 +423,7 @@ function more(it){
 
 function line(it, key, on, cls){
   return '<li class="'+(cls||"")+(on?'':' off')+'"><label class="row"><input type="checkbox" data-k="'+key+'"'+(on?' checked':'')+'>'+
-    '<span><span class="mal">'+esc(malOf(it))+'</span><span class="vac">'+esc(it.n)+' : '+esc(it.s)+'</span></span>'+pill(it.r)+'</label>'+more(it)+'</li>';
+    '<span><span class="mal">'+esc(malOf(it))+'</span><span class="vac">'+esc(it.n)+' : '+esc(it.s)+'</span></span>'+pill(it.r, it.c)+'</label>'+more(it)+'</li>';
 }
 
 const FOOT = ["Administration des vaccins possible par un médecin, une sage-femme, un pharmacien ou un infirmier après 11 ans.",
@@ -490,6 +493,9 @@ try{ if(localStorage.getItem("ordovaccins.emla") === "0") emla = false; }catch(e
 let start = 0;
 try{ const s = parseInt(localStorage.getItem("ordovaccins.p"), 10); if(s >= 0 && s < DATA.length) start = s; }catch(e){}
 show(start);
+// Alerte si la date de dernière vérification (affichée en bas de page) dépasse 45 jours.
+const [vj, vm, va] = $("#verif").textContent.split("/").map(Number);
+$("#stale").hidden = Date.now() - new Date(va, vm - 1, vj) < 45 * 864e5;
 </script>
 </body>
 </html>
